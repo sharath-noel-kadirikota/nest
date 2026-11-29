@@ -424,7 +424,14 @@ export class FastifyAdapter<
       // Custom Versioning Handler
       else if (this.versioningOptions?.type === VersioningType.CUSTOM) {
         try {
-          return this.versioningOptions.extractor(req);
+          const extractedVersion = this.versioningOptions.extractor(req);
+          const hasNoVersion =
+            isUndefined(extractedVersion) ||
+            (Array.isArray(extractedVersion) && extractedVersion.length === 0);
+
+          return hasNoVersion
+            ? VERSION_NEUTRAL // No version was supplied
+            : extractedVersion;
         } catch (err) {
           // Fastify routes the request, and so calls the extractor, before
           // anything could catch the exception. It is passed to the error

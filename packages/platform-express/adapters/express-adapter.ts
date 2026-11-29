@@ -585,7 +585,16 @@ export class ExpressAdapter extends AbstractHttpAdapter<
       const handlerForCustomVersioning: VersionedRoute = (req, res, next) => {
         const extractedVersion = versioningOptions.extractor(req);
 
+        // No version was supplied
+        const hasNoVersion =
+          isUndefined(extractedVersion) ||
+          (Array.isArray(extractedVersion) && extractedVersion.length === 0);
+
         if (Array.isArray(version)) {
+          if (hasNoVersion && version.includes(VERSION_NEUTRAL)) {
+            return handler(req, res, next);
+          }
+
           if (
             Array.isArray(extractedVersion) &&
             version.filter(v => extractedVersion.includes(v as string)).length
